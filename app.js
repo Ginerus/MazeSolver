@@ -17,7 +17,7 @@ function neighbors(p){return[{x:p.x,y:p.y-1},{x:p.x+1,y:p.y},{x:p.x,y:p.y+1},{x:
 function solve(from,to){const queue=[from],prev=new Map([[from.x+","+from.y,null]]);for(let i=0;i<queue.length;i++){const p=queue[i],pk=p.x+","+p.y;if(same(p,to))break;for(const q of neighbors(p)){const qk=q.x+","+q.y;if(prev.has(qk))continue;prev.set(qk,pk);queue.push(q)}}const end=to.x+","+to.y;if(!prev.has(end))return null;const points=[];let k=end;while(k!==null){const [x,y]=k.split(",").map(Number);points.push({x,y});k=prev.get(k)}return points.reverse()}
 function svgForMaze(number,mini=false){
 const svg=svgEl("svg",{viewBox:mini?"0 0 360 350":"0 0 360 310",role:"img","aria-label":"Схема лабиринта "+number});
-const x=c=>35+c*58,y=r=>30+r*58;
+const x=c=>35+c*58,y=r=>mini?35+r*60:30+r*58;
 if(mini){
 svg.append(svgEl("path",{d:"M19 5H341Q355 5 355 19V331Q355 345 341 345H19Q5 345 5 331V19Q5 5 19 5Z",class:"outer"}));
 svg.append(svgEl("line",{x1:5,y1:305,x2:355,y2:305,class:"number-divider"}));
