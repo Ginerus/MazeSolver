@@ -11,16 +11,50 @@
 </head>
 <body>
 <main class="app">
-<header><p class="eyebrow">BOMBANANA!</p><h1>Решатель лабиринтов</h1><span id="connectionState">Онлайн</span></header>
-<section class="panel">
-<label for="mazeSelect">Номер лабиринта</label>
-<select id="mazeSelect"><option value="1">Лабиринт 1</option><option value="2">Лабиринт 2</option><option value="3">Лабиринт 3</option><option value="4">Лабиринт 4</option><option value="5">Лабиринт 5</option><option value="6">Лабиринт 6</option></select>
-<p class="hint">Выберите точку, которую хотите задать.</p>
-<div class="modes"><button id="startMode" class="active">🔴 Начало</button><button id="finishMode">🟢 Финиш</button></div>
+<header class="app-header">
+  <div><p class="eyebrow">BOMBANANA!</p><h1>Решатель лабиринтов</h1></div>
+  <span id="connectionState">Онлайн</span>
+</header>
+
+<section id="selectionScreen">
+  <h2 class="screen-title">Выберите номер схемы</h2>
+  <p class="intro">Сравните схемы с изображением в игре и выберите нужную.</p>
+  <div id="schemeGallery" class="scheme-gallery" aria-label="Шесть схем лабиринта"></div>
 </section>
-<section class="panel"><div class="section-head"><h2>Поле лабиринта</h2><button id="resetButton" class="link">Сбросить точки</button></div><div id="board" class="board"></div><p id="status" class="status" role="status"></p></section>
-<section class="panel"><h2>Маршрут</h2><div id="route" class="route">Маршрут пока не построен</div><p id="routeLength" class="hint"></p></section>
+
+<section id="mazeScreen" hidden>
+  <button id="backButton" class="back-button" type="button">← К выбору схем</button>
+  <h2 class="screen-title" id="selectedTitle">Схема 1</h2>
+  <p class="intro">Выберите, какую точку хотите установить, затем нажмите на нужную позицию на схеме.</p>
+
+  <div class="panel">
+    <div class="point-modes">
+      <button id="startMode" class="point-mode active" type="button"><span class="dot red"></span> Переместить красную</button>
+      <button id="finishMode" class="point-mode" type="button"><span class="dot green"></span> Переместить зелёную</button>
+    </div>
+    <p class="small-hint">Красная — где вы находитесь сейчас. Её можно менять в любой момент.</p>
+  </div>
+
+  <div class="panel board-panel">
+    <div id="mazeBoard" class="maze-board">
+      <div id="nodeGrid" class="node-grid"></div>
+    </div>
+    <div class="legend"><span><i class="dot red"></i> Ваше положение</span><span><i class="dot green"></i> Конечная точка</span></div>
+    <button id="showPathButton" class="primary-button" type="button">Показать путь</button>
+    <button id="resetButton" class="secondary-button" type="button">Сбросить обе точки</button>
+    <p id="status" class="status" role="status">Укажите красную и зелёную точки.</p>
+  </div>
+
+  <section class="panel result-panel">
+    <h2>Маршрут</h2>
+    <div id="route" class="route">Здесь появится последовательность стрелок.</div>
+    <p id="routeLength" class="small-hint"></p>
+  </section>
+</section>
+
 <footer>Неофициальный помощник для BOMBANANA!</footer>
 </main>
-<script src="mazes.js"></script><script src="app.js"></script>
-</body></html>
+<script src="mazes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
