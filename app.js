@@ -16,13 +16,12 @@ return MAZES[selectedMaze].walls.some(([p,q])=>
 function neighbors(p){return[{x:p.x,y:p.y-1},{x:p.x+1,y:p.y},{x:p.x,y:p.y+1},{x:p.x-1,y:p.y}].filter(q=>q.x>=0&&q.x<COLS&&q.y>=0&&q.y<ROWS&&!blocked(p,q))}
 function solve(from,to){const queue=[from],prev=new Map([[from.x+","+from.y,null]]);for(let i=0;i<queue.length;i++){const p=queue[i],pk=p.x+","+p.y;if(same(p,to))break;for(const q of neighbors(p)){const qk=q.x+","+q.y;if(prev.has(qk))continue;prev.set(qk,pk);queue.push(q)}}const end=to.x+","+to.y;if(!prev.has(end))return null;const points=[];let k=end;while(k!==null){const [x,y]=k.split(",").map(Number);points.push({x,y});k=prev.get(k)}return points.reverse()}
 function svgForMaze(number,mini=false){
-const svg=svgEl("svg",{viewBox:mini?"0 0 360 350":"-25 -25 410 340",role:"img","aria-label":"Лабиринт"});
+const svg=svgEl("svg",{viewBox:mini?"0 0 360 310":"-25 -25 410 340",role:"img","aria-label":"Лабиринт"});
 const stepX=mini?58:350/COLS,stepY=mini?60:290/ROWS;
 const x=c=>mini?35+c*stepX:5+stepX/2+c*stepX;
 const y=r=>mini?35+r*stepY:5+stepY/2+r*stepY;
 if(mini){
-svg.append(svgEl("path",{d:"M19 5H341Q355 5 355 19V331Q355 345 341 345H19Q5 345 5 331V19Q5 5 19 5Z",class:"outer"}));
-svg.append(svgEl("line",{x1:5,y1:305,x2:355,y2:305,class:"number-divider"}));
+svg.append(svgEl("path",{d:"M19 5H341Q355 5 355 19V291Q355 305 341 305H19Q5 305 5 291V19Q5 5 19 5Z",class:"outer"}));
 }else{
 svg.append(svgEl("rect",{x:5,y:5,width:350,height:290,rx:14,class:"outer"}));
 }
