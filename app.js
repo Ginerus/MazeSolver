@@ -17,7 +17,9 @@ function neighbors(p){return[{x:p.x,y:p.y-1},{x:p.x+1,y:p.y},{x:p.x,y:p.y+1},{x:
 function solve(from,to){const queue=[from],prev=new Map([[from.x+","+from.y,null]]);for(let i=0;i<queue.length;i++){const p=queue[i],pk=p.x+","+p.y;if(same(p,to))break;for(const q of neighbors(p)){const qk=q.x+","+q.y;if(prev.has(qk))continue;prev.set(qk,pk);queue.push(q)}}const end=to.x+","+to.y;if(!prev.has(end))return null;const points=[];let k=end;while(k!==null){const [x,y]=k.split(",").map(Number);points.push({x,y});k=prev.get(k)}return points.reverse()}
 function svgForMaze(number,mini=false){
 const svg=svgEl("svg",{viewBox:mini?"0 0 360 350":"0 0 360 300",role:"img","aria-label":"Схема лабиринта "+number});
-const x=c=>35+c*58,y=r=>34+r*58;
+const stepX=mini?58:350/COLS,stepY=mini?60:290/ROWS;
+const x=c=>mini?35+c*stepX:5+stepX/2+c*stepX;
+const y=r=>mini?35+r*stepY:5+stepY/2+r*stepY;
 if(mini){
 svg.append(svgEl("path",{d:"M19 5H341Q355 5 355 19V331Q355 345 341 345H19Q5 345 5 331V19Q5 5 19 5Z",class:"outer"}));
 svg.append(svgEl("line",{x1:5,y1:305,x2:355,y2:305,class:"number-divider"}));
@@ -29,8 +31,8 @@ for(const [first,second] of walls){
 const [c1,r1]=first,[c2,r2]=second;
 const x1=x(c1-1),y1=y(r1-1),x2=x(c2-1),y2=y(r2-1);
 let xA,yA,xB,yB;
-if(r1===r2){xA=(x1+x2)/2;yA=y1-29;xB=xA;yB=y1+29}
-else{xA=x1-29;yA=(y1+y2)/2;xB=x1+29;yB=yA}
+if(r1===r2){xA=(x1+x2)/2;yA=y1-stepY/2;xB=xA;yB=y1+stepY/2}
+else{xA=x1-stepX/2;yA=(y1+y2)/2;xB=x1+stepX/2;yB=yA}
 svg.append(svgEl("line",{x1:xA,y1:yA,x2:xB,y2:yB,class:"wall"}));
 }
 for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){svg.append(svgEl("circle",{cx:x(c),cy:y(r),r:mini?4.3:4.7,class:"node-dot"}));if(!mini){const hit=svgEl("circle",{cx:x(c),cy:y(r),r:27,class:"hit","aria-label":"Столбец "+(c+1)+", строка "+(r+1)});hit.addEventListener("click",()=>selectPoint({x:c,y:r}));svg.append(hit)}}
