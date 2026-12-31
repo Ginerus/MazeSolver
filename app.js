@@ -6,7 +6,13 @@ let selectedMaze=1,mode="start",start=null,finish=null,path=[];
 const same=(a,b)=>a&&b&&a.x===b.x&&a.y===b.y;
 const edgeKey=(a,b)=>[a.x+","+a.y,b.x+","+b.y].sort().join("|");
 function svgEl(tag,attrs={}){const e=document.createElementNS(SVG_NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e}
-function blocked(a,b){const maze=MAZES[selectedMaze];if(a.y===b.y)return maze.walls.includes("H:"+Math.min(a.x,b.x)+","+a.y);return maze.walls.includes("V:"+a.x+","+Math.min(a.y,b.y))}
+function blocked(a,b){
+const first=[a.x+1,a.y+1],second=[b.x+1,b.y+1];
+return MAZES[selectedMaze].walls.some(([p,q])=>
+(p[0]===first[0]&&p[1]===first[1]&&q[0]===second[0]&&q[1]===second[1])||
+(p[0]===second[0]&&p[1]===second[1]&&q[0]===first[0]&&q[1]===first[1])
+);
+}
 function neighbors(p){return[{x:p.x,y:p.y-1},{x:p.x+1,y:p.y},{x:p.x,y:p.y+1},{x:p.x-1,y:p.y}].filter(q=>q.x>=0&&q.x<COLS&&q.y>=0&&q.y<ROWS&&!blocked(p,q))}
 function solve(from,to){const queue=[from],prev=new Map([[from.x+","+from.y,null]]);for(let i=0;i<queue.length;i++){const p=queue[i],pk=p.x+","+p.y;if(same(p,to))break;for(const q of neighbors(p)){const qk=q.x+","+q.y;if(prev.has(qk))continue;prev.set(qk,pk);queue.push(q)}}const end=to.x+","+to.y;if(!prev.has(end))return null;const points=[];let k=end;while(k!==null){const [x,y]=k.split(",").map(Number);points.push({x,y});k=prev.get(k)}return points.reverse()}
 function svgForMaze(number,mini=false){
@@ -19,7 +25,14 @@ svg.append(svgEl("line",{x1:5,y1:305,x2:355,y2:305,class:"number-divider"}));
 svg.append(svgEl("rect",{x:5,y:5,width:350,height:300,rx:14,class:"outer"}));
 }
 const walls=MAZES[number].walls;
-for(const w of walls){const [kind,coords]=w.split(":"),[a,b]=coords.split(",").map(Number);let x1,y1,x2,y2;if(kind==="H"){x1=x(a)+29;x2=x1;y1=y(b)-29;y2=y(b)+29}else{x1=x(a)-29;x2=x(a)+29;y1=y(b)+29;y2=y1}svg.append(svgEl("line",{x1,y1,x2,y2,class:"wall"}))}
+for(const [first,second] of walls){
+const [c1,r1]=first,[c2,r2]=second;
+const x1=x(c1-1),y1=y(r1-1),x2=x(c2-1),y2=y(r2-1);
+let xA,yA,xB,yB;
+if(r1===r2){xA=(x1+x2)/2;yA=y1-29;xB=xA;yB=y1+29}
+else{xA=x1-29;yA=(y1+y2)/2;xB=x1+29;yB=yA}
+svg.append(svgEl("line",{x1:xA,y1:yA,x2:xB,y2:yB,class:"wall"}));
+}
 for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){svg.append(svgEl("circle",{cx:x(c),cy:y(r),r:mini?4.3:4.7,class:"node-dot"}));if(!mini){const hit=svgEl("circle",{cx:x(c),cy:y(r),r:27,class:"hit","aria-label":"Столбец "+(c+1)+", строка "+(r+1)});hit.addEventListener("click",()=>selectPoint({x:c,y:r}));svg.append(hit)}}
 if(!mini&&path.length>1){const points=path.map(p=>x(p.x)+","+y(p.y)).join(" ");svg.append(svgEl("polyline",{points,class:"route-line"}))}
 if(!mini){for(const [p,fill] of [[start,"#ed3547"],[finish,"#20bd73"]])if(p)svg.append(svgEl("circle",{cx:x(p.x),cy:y(p.y),r:13,fill,class:"point"}))}
