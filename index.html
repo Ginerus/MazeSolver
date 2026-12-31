@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172033">
+<meta name="description" content="Мобильный помощник для решения лабиринтов BOMBANANA!">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css">
+<title>MazeSolver — решатель лабиринтов</title>
+</head>
+<body>
+<main class="app">
+<header><p class="eyebrow">BOMBANANA!</p><h1>Решатель лабиринтов</h1><span id="connectionState">Онлайн</span></header>
+<section class="panel">
+<label for="mazeSelect">Номер лабиринта</label>
+<select id="mazeSelect"><option value="1">Лабиринт 1</option><option value="2">Лабиринт 2</option><option value="3">Лабиринт 3</option><option value="4">Лабиринт 4</option><option value="5">Лабиринт 5</option><option value="6">Лабиринт 6</option></select>
+<p class="hint">Выберите точку, которую хотите задать.</p>
+<div class="modes"><button id="startMode" class="active">🔴 Начало</button><button id="finishMode">🟢 Финиш</button></div>
+</section>
+<section class="panel"><div class="section-head"><h2>Поле лабиринта</h2><button id="resetButton" class="link">Сбросить точки</button></div><div id="board" class="board"></div><p id="status" class="status" role="status"></p></section>
+<section class="panel"><h2>Маршрут</h2><div id="route" class="route">Маршрут пока не построен</div><p id="routeLength" class="hint"></p></section>
+<footer>Неофициальный помощник для BOMBANANA!</footer>
+</main>
+<script src="mazes.js"></script><script src="app.js"></script>
+</body></html>
