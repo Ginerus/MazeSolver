@@ -1,7 +1,7 @@
 :root{font-family:"Arial Narrow",Impact,sans-serif;color:#171717;background:#9bd5df;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px 12px 30px;background:radial-gradient(ellipse at 50% 0%,#d9f3f5 0,#a8dfe5 56%,#74c2d0 100%)}
 .app{width:min(100%,650px);margin:auto}.book-top{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 8px;background:transparent;border:0;border-radius:0;box-shadow:none}
-.book-tab{padding:7px 18px;border-radius:18px;background:#21c77b;color:#073f2b;font-family:Impact,"Arial Narrow",sans-serif;font-weight:700;letter-spacing:.04em;box-shadow:0 3px 0 #118b56}
+.game-logo{display:block;width:clamp(145px,42vw,190px);height:auto;overflow:visible;flex:none}.game-logo text{font-family:Impact,"Arial Narrow",sans-serif;font-size:31px;font-weight:900;letter-spacing:-.7px;stroke-linejoin:round;paint-order:stroke fill}.game-logo .logo-shadow{fill:#83370E;stroke:#83370E;stroke-width:1px;transform:translateY(2px)}.game-logo .logo-face{fill:#F60100;stroke:#F60100;stroke-width:.35px}
 .page-mark{font-family:Impact,"Arial Narrow",sans-serif;font-size:.88rem;font-weight:700;letter-spacing:.04em}
 .paper-page{position:relative;padding:23px 20px 24px;background:linear-gradient(90deg,#f5f5f6,#fff 8%,#fff 92%,#f0f1f2);border:7px solid #c8edf1;border-radius:25px 25px 30px 30px;box-shadow:0 7px 0 #77c5d0,0 13px 22px #387f8b44;min-height:300px}
 h1,h2,.instruction,.action-button,.ribbon,.page-mark{font-family:Impact,"Arial Narrow",sans-serif}h1{margin:0 0 8px;text-align:center;font-size:clamp(1.35rem,5vw,1.8rem);font-weight:600;letter-spacing:.015em}
