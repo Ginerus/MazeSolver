@@ -16,7 +16,7 @@ return MAZES[selectedMaze].walls.some(([p,q])=>
 function neighbors(p){return[{x:p.x,y:p.y-1},{x:p.x+1,y:p.y},{x:p.x,y:p.y+1},{x:p.x-1,y:p.y}].filter(q=>q.x>=0&&q.x<COLS&&q.y>=0&&q.y<ROWS&&!blocked(p,q))}
 function solve(from,to){const queue=[from],prev=new Map([[from.x+","+from.y,null]]);for(let i=0;i<queue.length;i++){const p=queue[i],pk=p.x+","+p.y;if(same(p,to))break;for(const q of neighbors(p)){const qk=q.x+","+q.y;if(prev.has(qk))continue;prev.set(qk,pk);queue.push(q)}}const end=to.x+","+to.y;if(!prev.has(end))return null;const points=[];let k=end;while(k!==null){const [x,y]=k.split(",").map(Number);points.push({x,y});k=prev.get(k)}return points.reverse()}
 function svgForMaze(number,mini=false){
-const svg=svgEl("svg",{viewBox:mini?"0 0 360 350":"-25 -25 410 340",role:"img","aria-label":"Схема лабиринта "+number});
+const svg=svgEl("svg",{viewBox:mini?"0 0 360 350":"-25 -25 410 340",role:"img","aria-label":"Лабиринт"});
 const stepX=mini?58:350/COLS,stepY=mini?60:290/ROWS;
 const x=c=>mini?35+c*stepX:5+stepX/2+c*stepX;
 const y=r=>mini?35+r*stepY:5+stepY/2+r*stepY;
@@ -40,13 +40,12 @@ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){svg.append(svgEl("circle",{cx:x(c
 if(!mini&&path.length>1){const points=path.map(p=>x(p.x)+","+y(p.y)).join(" ");svg.append(svgEl("polyline",{points,class:"route-line"}))}
 if(!mini){for(const [p,fill] of [[start,"#ed3547"],[finish,"#20bd73"]])if(p)svg.append(svgEl("circle",{cx:x(p.x),cy:y(p.y),r:13,fill,class:"point"}))}
 else{
-const label=svgEl("text",{x:180,y:337,class:"scheme-number-text","text-anchor":"middle"});
-label.textContent=number;svg.append(label);
+
 }
 return svg}
-function drawGallery(){gallery.replaceChildren();for(let n=1;n<=6;n++){const b=document.createElement("button");b.type="button";b.className="scheme-card";b.setAttribute("aria-label","Выбрать схему "+n);b.append(svgForMaze(n,true));b.addEventListener("click",()=>chooseMaze(n));gallery.append(b)}}
+function drawGallery(){gallery.replaceChildren();for(let n=1;n<=6;n++){const b=document.createElement("button");b.type="button";b.className="scheme-card";b.setAttribute("aria-label","Выбрать этот лабиринт");b.append(svgForMaze(n,true));b.addEventListener("click",()=>chooseMaze(n));gallery.append(b)}}
 function renderBoard(){mazeBoard.replaceChildren(svgForMaze(selectedMaze,false))}
-function chooseMaze(n){selectedMaze=n;start=null;finish=null;path=[];document.querySelector("#selectedTitle").textContent="Схема "+n;selectionScreen.hidden=true;mazeScreen.hidden=false;setMode("start");routeText.textContent="—";routeLength.textContent="";statusText.textContent="Установите красную и зелёную точки.";renderBoard()}
+function chooseMaze(n){selectedMaze=n;start=null;finish=null;path=[];document.querySelector("#selectedTitle").textContent="Выбранный лабиринт";selectionScreen.hidden=true;mazeScreen.hidden=false;setMode("start");routeText.textContent="—";routeLength.textContent="";statusText.textContent="Установите красную и зелёную точки.";renderBoard()}
 function setMode(next){mode=next;document.querySelector("#startMode").classList.toggle("active",mode==="start");document.querySelector("#finishMode").classList.toggle("active",mode==="finish");statusText.textContent=mode==="start"?"Нажмите на нужную точку, чтобы установить своё текущее положение.":"Нажмите на нужную точку, чтобы установить финиш."}
 function selectPoint(p){if(mode==="start")start=p;else finish=p;path=[];routeText.textContent="—";routeLength.textContent="";if(start&&finish){path=solve(start,finish);if(!path){routeText.textContent="Путь не найден";statusText.textContent="Между этими точками нет прохода.";}else{const arrows=[];for(let i=1;i<path.length;i++){const dx=path[i].x-path[i-1].x,dy=path[i].y-path[i-1].y;arrows.push(dx>0?"→":dx<0?"←":dy>0?"↓":"↑")}routeText.textContent=arrows.length?arrows.join(" "):"Вы на финише";routeLength.textContent="Шагов: "+arrows.length;statusText.textContent="Кратчайший путь найден!";}}else{statusText.textContent=start?"Красная точка установлена. Теперь укажите зелёную точку.":"Зелёная точка установлена. Теперь укажите красную точку.";}renderBoard();}
 document.querySelector("#startMode").addEventListener("click",()=>setMode("start"));document.querySelector("#finishMode").addEventListener("click",()=>setMode("finish"));
