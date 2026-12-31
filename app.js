@@ -1,33 +1,24 @@
 const W=6,H=5;
-const board=document.querySelector("#board"),mazeSelect=document.querySelector("#mazeSelect");
+const selectionScreen=document.querySelector("#selectionScreen"),mazeScreen=document.querySelector("#mazeScreen");
+const gallery=document.querySelector("#schemeGallery"),board=document.querySelector("#nodeGrid"),mazeBoard=document.querySelector("#mazeBoard");
 const statusText=document.querySelector("#status"),routeText=document.querySelector("#route"),routeLength=document.querySelector("#routeLength");
-let mode="start",start=null,finish=null,path=[];
+let selectedMaze=null,mode="start",start=null,finish=null,path=[];
+const positions=[["0%","0%"],["100%","0%"],["0%","50%"],["100%","50%"],["0%","100%"],["100%","100%"]];
 const key=p=>p.x+","+p.y;
 const same=(a,b)=>a&&b&&a.x===b.x&&a.y===b.y;
+function showGallery(){selectionScreen.hidden=false;mazeScreen.hidden=true;selectedMaze=null}
+function chooseMaze(number){selectedMaze=number;start=null;finish=null;path=[];mazeBoard.style.backgroundPosition=positions[number-1].join(" ");document.querySelector("#selectedTitle").textContent="Схема "+number;selectionScreen.hidden=true;mazeScreen.hidden=false;setMode("start");routeText.textContent="Здесь появится последовательность стрелок.";routeLength.textContent="";renderBoard()}
+function setMode(next){mode=next;document.querySelector("#startMode").classList.toggle("active",mode==="start");document.querySelector("#finishMode").classList.toggle("active",mode==="finish");statusText.textContent=mode==="start"?"Нажмите на схему, чтобы установить или переместить красную точку.":"Нажмите на схему, чтобы установить или переместить зелёную точку."}
+function renderBoard(){board.replaceChildren();const pathKeys=new Set(path.map(key));for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p={x,y},b=document.createElement("button");b.type="button";b.className="node";b.setAttribute("aria-label","Позиция: столбец "+(x+1)+", строка "+(y+1));if(same(p,start))b.classList.add("start");else if(same(p,finish))b.classList.add("finish");else if(pathKeys.has(key(p)))b.classList.add("path");b.addEventListener("click",()=>selectPoint(p));board.append(b)}}
+function selectPoint(p){if(mode==="start")start=p;else finish=p;path=[];routeText.textContent="Нажмите «Показать путь».";routeLength.textContent="";renderBoard();statusText.textContent=(start?"Красная точка установлена. ":"Укажите красную точку. ")+(finish?"Зелёная точка установлена.":"Укажите зелёную точку.");}
 function neighbors(p){return[{x:p.x,y:p.y-1},{x:p.x+1,y:p.y},{x:p.x,y:p.y+1},{x:p.x-1,y:p.y}].filter(q=>q.x>=0&&q.x<W&&q.y>=0&&q.y<H)}
-function blocked(a,b,walls){return walls.includes([key(a),key(b)].sort().join("|"))}
-function solve(from,to,walls){
- const queue=[from],prev=new Map([[key(from),null]]),arrows=new Map();
- for(let i=0;i<queue.length;i++){const p=queue[i];if(same(p,to))break;for(const q of neighbors(p)){const k=key(q);if(prev.has(k)||blocked(p,q,walls))continue;prev.set(k,key(p));arrows.set(k,q.x>p.x?"→":q.x<p.x?"←":q.y>p.y?"↓":"↑");queue.push(q)}}
- if(!prev.has(key(to)))return null;
- const points=[],steps=[];let k=key(to);
- while(k!==null){const v=k.split(",").map(Number);points.push({x:v[0],y:v[1]});if(arrows.has(k))steps.push(arrows.get(k));k=prev.get(k)}
- return{points:points.reverse(),steps:steps.reverse()};
-}
-function render(){
- board.replaceChildren();const maze=MAZES[mazeSelect.value],pathSet=new Set(path.map(key));
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p={x,y},b=document.createElement("button");b.type="button";b.className="cell";b.setAttribute("aria-label","Столбец "+(x+1)+", строка "+(y+1));
- if(same(p,start)){b.classList.add("start");b.textContent="●"}else if(same(p,finish)){b.classList.add("finish");b.textContent="●"}else if(pathSet.has(key(p))){b.classList.add("path");b.textContent="·"}
- b.addEventListener("click",()=>choose(p));board.append(b)}
- if(!maze.verified){statusText.textContent="Схема этого лабиринта ещё не проверена. Маршрут пока отключён, чтобы не показать неверное решение.";routeText.textContent="Ожидает проверки схемы";routeLength.textContent=""}
-}
-function choose(p){if(mode==="start")start=p;else finish=p;path=[];routeText.textContent="Маршрут пока не построен";routeLength.textContent="";
- const maze=MAZES[mazeSelect.value];if(maze.verified&&start&&finish){const result=solve(start,finish,maze.walls);if(result){path=result.points;routeText.textContent=result.steps.length?result.steps.join(" "):"Вы уже на финише";routeLength.textContent="Шагов: "+result.steps.length;statusText.textContent="Кратчайший маршрут найден."}else statusText.textContent="Между выбранными точками нет доступного маршрута."}else if(maze.verified)statusText.textContent="Выберите вторую точку.";render()}
-function setMode(next){mode=next;document.querySelector("#startMode").classList.toggle("active",mode==="start");document.querySelector("#finishMode").classList.toggle("active",mode==="finish")}
+function solve(from,to,walls){const queue=[from],prev=new Map([[key(from),null]]),arrows=new Map();for(let i=0;i<queue.length;i++){const p=queue[i];if(same(p,to))break;for(const q of neighbors(p)){const k=key(q);if(prev.has(k)||walls.includes([key(p),k].sort().join("|")))continue;prev.set(k,key(p));arrows.set(k,q.x>p.x?"→":q.x<p.x?"←":q.y>p.y?"↓":"↑");queue.push(q)}}if(!prev.has(key(to)))return null;const points=[],steps=[];let k=key(to);while(k!==null){const v=k.split(",").map(Number);points.push({x:v[0],y:v[1]});if(arrows.has(k))steps.push(arrows.get(k));k=prev.get(k)}return{points:points.reverse(),steps:steps.reverse()}}
+document.querySelector("#showPathButton").addEventListener("click",()=>{if(!start||!finish){statusText.textContent="Сначала укажите красную и зелёную точки.";return}const maze=MAZES[selectedMaze];if(!maze.verified){path=[];routeText.textContent="Схема ещё не проверена";routeLength.textContent="";statusText.textContent="Для этой схемы пока не внесены проверенные стены. Не хочу показывать вам неправильный маршрут.";renderBoard();return}const result=solve(start,finish,maze.walls);if(!result){path=[];statusText.textContent="Между точками нет доступного пути."}else{path=result.points;routeText.textContent=result.steps.length?result.steps.join(" "):"Вы уже на финише";routeLength.textContent="Количество шагов: "+result.steps.length;statusText.textContent="Кратчайший путь найден."}renderBoard()});
 document.querySelector("#startMode").addEventListener("click",()=>setMode("start"));
 document.querySelector("#finishMode").addEventListener("click",()=>setMode("finish"));
-mazeSelect.addEventListener("change",()=>{start=finish=null;path=[];render()});
-document.querySelector("#resetButton").addEventListener("click",()=>{start=finish=null;path=[];routeText.textContent="Маршрут пока не построен";routeLength.textContent="";render()});
+document.querySelector("#backButton").addEventListener("click",showGallery);
+document.querySelector("#resetButton").addEventListener("click",()=>{start=null;finish=null;path=[];routeText.textContent="Здесь появится последовательность стрелок.";routeLength.textContent="";statusText.textContent="Точки сброшены. Укажите новое положение и финиш.";renderBoard()});
+for(let n=1;n<=6;n++){const button=document.createElement("button");button.type="button";button.className="scheme-card";button.setAttribute("aria-label","Выбрать схему "+n);const image=document.createElement("span");image.className="scheme-image";image.style.backgroundPosition=positions[n-1].join(" ");const label=document.createElement("span");label.className="scheme-number";label.textContent="Схема "+n;button.append(image,label);button.addEventListener("click",()=>chooseMaze(n));gallery.append(button)}
 function connection(){document.querySelector("#connectionState").textContent=navigator.onLine?"Онлайн":"Офлайн"}
-addEventListener("online",connection);addEventListener("offline",connection);connection();render();
+addEventListener("online",connection);addEventListener("offline",connection);connection();
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
