@@ -17,3 +17,9 @@ h1,h2,.instruction,.action-button,.ribbon,.page-mark{font-family:Impact,"Arial N
 .status{margin:14px 2px 5px;text-align:center;font-size:.92rem;font-weight:600;min-height:22px}.route-paper{margin-top:15px;padding:13px;border:2px dashed #c7b78e;border-radius:14px;background:#fffdf5;text-align:center}.route-paper h2{margin:0;font-size:1.15rem}.route{margin-top:7px;color:#bc4b20;font-family:Impact,"Arial Narrow",sans-serif;font-size:1.65rem;letter-spacing:.08em;overflow-wrap:anywhere;min-height:35px}
 .book-footer{text-align:center;padding:20px 5px 0;color:#2e6c77;font-size:.8rem}
 [hidden]{display:none!important}@media(max-width:390px){body{padding:12px 7px 24px}.paper-page{padding:18px 12px;border-width:5px}.scheme-gallery{gap:10px}.scheme-card{padding:6px}.scheme-card svg{max-height:130px}.ribbon{font-size:.77rem}.maze-frame{padding:6px}}
+
+/* Миниатюры лабиринтов на экране выбора схемы */
+.scheme-card svg .outer{fill:#fff;stroke:#151515;stroke-width:5}
+.scheme-card svg .wall{stroke:#151515;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
+.scheme-card svg .node-dot{fill:#151515}
+.scheme-card svg .hit{display:none}
