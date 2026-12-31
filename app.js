@@ -16,7 +16,7 @@ return MAZES[selectedMaze].walls.some(([p,q])=>
 function neighbors(p){return[{x:p.x,y:p.y-1},{x:p.x+1,y:p.y},{x:p.x,y:p.y+1},{x:p.x-1,y:p.y}].filter(q=>q.x>=0&&q.x<COLS&&q.y>=0&&q.y<ROWS&&!blocked(p,q))}
 function solve(from,to){const queue=[from],prev=new Map([[from.x+","+from.y,null]]);for(let i=0;i<queue.length;i++){const p=queue[i],pk=p.x+","+p.y;if(same(p,to))break;for(const q of neighbors(p)){const qk=q.x+","+q.y;if(prev.has(qk))continue;prev.set(qk,pk);queue.push(q)}}const end=to.x+","+to.y;if(!prev.has(end))return null;const points=[];let k=end;while(k!==null){const [x,y]=k.split(",").map(Number);points.push({x,y});k=prev.get(k)}return points.reverse()}
 function svgForMaze(number,mini=false){
-const svg=svgEl("svg",{viewBox:mini?"0 0 360 350":"0 0 360 300",role:"img","aria-label":"Схема лабиринта "+number});
+const svg=svgEl("svg",{viewBox:mini?"0 0 360 350":"-25 -25 410 340",role:"img","aria-label":"Схема лабиринта "+number});
 const stepX=mini?58:350/COLS,stepY=mini?60:290/ROWS;
 const x=c=>mini?35+c*stepX:5+stepX/2+c*stepX;
 const y=r=>mini?35+r*stepY:5+stepY/2+r*stepY;
@@ -35,6 +35,7 @@ if(r1===r2){xA=(x1+x2)/2;yA=y1-stepY/2;xB=xA;yB=y1+stepY/2}
 else{xA=x1-stepX/2;yA=(y1+y2)/2;xB=x1+stepX/2;yB=yA}
 svg.append(svgEl("line",{x1:xA,y1:yA,x2:xB,y2:yB,class:"wall"}));
 }
+if(!mini){for(let c=0;c<COLS;c++){const label=svgEl("text",{x:x(c),y:-10,class:"coordinate-label","text-anchor":"middle","dominant-baseline":"middle"});label.textContent=c+1;svg.append(label)}for(let r=0;r<ROWS;r++){const label=svgEl("text",{x:-12,y:y(r),class:"coordinate-label","text-anchor":"middle","dominant-baseline":"middle"});label.textContent=ROWS-r;svg.append(label)}}
 for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){svg.append(svgEl("circle",{cx:x(c),cy:y(r),r:mini?4.3:4.7,class:"node-dot"}));if(!mini){const hit=svgEl("circle",{cx:x(c),cy:y(r),r:27,class:"hit","aria-label":"Столбец "+(c+1)+", строка "+(r+1)});hit.addEventListener("click",()=>selectPoint({x:c,y:r}));svg.append(hit)}}
 if(!mini&&path.length>1){const points=path.map(p=>x(p.x)+","+y(p.y)).join(" ");svg.append(svgEl("polyline",{points,class:"route-line"}))}
 if(!mini){for(const [p,fill] of [[start,"#ed3547"],[finish,"#20bd73"]])if(p)svg.append(svgEl("circle",{cx:x(p.x),cy:y(p.y),r:13,fill,class:"point"}))}
