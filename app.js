@@ -9,15 +9,26 @@ function svgEl(tag,attrs={}){const e=document.createElementNS(SVG_NS,tag);for(co
 function blocked(a,b){const maze=MAZES[selectedMaze];if(a.y===b.y)return maze.walls.includes("H:"+Math.min(a.x,b.x)+","+a.y);return maze.walls.includes("V:"+a.x+","+Math.min(a.y,b.y))}
 function neighbors(p){return[{x:p.x,y:p.y-1},{x:p.x+1,y:p.y},{x:p.x,y:p.y+1},{x:p.x-1,y:p.y}].filter(q=>q.x>=0&&q.x<COLS&&q.y>=0&&q.y<ROWS&&!blocked(p,q))}
 function solve(from,to){const queue=[from],prev=new Map([[from.x+","+from.y,null]]);for(let i=0;i<queue.length;i++){const p=queue[i],pk=p.x+","+p.y;if(same(p,to))break;for(const q of neighbors(p)){const qk=q.x+","+q.y;if(prev.has(qk))continue;prev.set(qk,pk);queue.push(q)}}const end=to.x+","+to.y;if(!prev.has(end))return null;const points=[];let k=end;while(k!==null){const [x,y]=k.split(",").map(Number);points.push({x,y});k=prev.get(k)}return points.reverse()}
-function svgForMaze(number,mini=false){const svg=svgEl("svg",{viewBox:"0 0 360 310",role:"img","aria-label":"Схема лабиринта "+number});const x=c=>35+c*58,y=r=>30+r*58;
+function svgForMaze(number,mini=false){
+const svg=svgEl("svg",{viewBox:mini?"0 0 360 350":"0 0 360 310",role:"img","aria-label":"Схема лабиринта "+number});
+const x=c=>35+c*58,y=r=>30+r*58;
+if(mini){
+svg.append(svgEl("path",{d:"M19 5H341Q355 5 355 19V331Q355 345 341 345H19Q5 345 5 331V19Q5 5 19 5Z",class:"outer"}));
+svg.append(svgEl("line",{x1:5,y1:305,x2:355,y2:305,class:"number-divider"}));
+}else{
 svg.append(svgEl("rect",{x:5,y:5,width:350,height:300,rx:14,class:"outer"}));
+}
 const walls=MAZES[number].walls;
 for(const w of walls){const [kind,coords]=w.split(":"),[a,b]=coords.split(",").map(Number);let x1,y1,x2,y2;if(kind==="H"){x1=x(a)+29;x2=x1;y1=y(b)-29;y2=y(b)+29}else{x1=x(a)-29;x2=x(a)+29;y1=y(b)+29;y2=y1}svg.append(svgEl("line",{x1,y1,x2,y2,class:"wall"}))}
 for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){svg.append(svgEl("circle",{cx:x(c),cy:y(r),r:mini?4.3:4.7,class:"node-dot"}));if(!mini){const hit=svgEl("circle",{cx:x(c),cy:y(r),r:27,class:"hit","aria-label":"Столбец "+(c+1)+", строка "+(r+1)});hit.addEventListener("click",()=>selectPoint({x:c,y:r}));svg.append(hit)}}
 if(!mini&&path.length>1){const points=path.map(p=>x(p.x)+","+y(p.y)).join(" ");svg.append(svgEl("polyline",{points,class:"route-line"}))}
 if(!mini){for(const [p,fill] of [[start,"#ed3547"],[finish,"#20bd73"]])if(p)svg.append(svgEl("circle",{cx:x(p.x),cy:y(p.y),r:13,fill,class:"point"}))}
+else{
+const label=svgEl("text",{x:180,y:337,class:"scheme-number-text","text-anchor":"middle"});
+label.textContent=number;svg.append(label);
+}
 return svg}
-function drawGallery(){gallery.replaceChildren();for(let n=1;n<=6;n++){const b=document.createElement("button");b.type="button";b.className="scheme-card";b.setAttribute("aria-label","Выбрать схему "+n);b.append(svgForMaze(n,true));const label=document.createElement("span");label.className="scheme-number";label.textContent=n;b.append(label);b.addEventListener("click",()=>chooseMaze(n));gallery.append(b)}}
+function drawGallery(){gallery.replaceChildren();for(let n=1;n<=6;n++){const b=document.createElement("button");b.type="button";b.className="scheme-card";b.setAttribute("aria-label","Выбрать схему "+n);b.append(svgForMaze(n,true));b.addEventListener("click",()=>chooseMaze(n));gallery.append(b)}}
 function renderBoard(){mazeBoard.replaceChildren(svgForMaze(selectedMaze,false))}
 function chooseMaze(n){selectedMaze=n;start=null;finish=null;path=[];document.querySelector("#selectedTitle").textContent="Схема "+n;selectionScreen.hidden=true;mazeScreen.hidden=false;setMode("start");routeText.textContent="—";routeLength.textContent="";statusText.textContent="Установите красную и зелёную точки.";renderBoard()}
 function setMode(next){mode=next;document.querySelector("#startMode").classList.toggle("active",mode==="start");document.querySelector("#finishMode").classList.toggle("active",mode==="finish");statusText.textContent=mode==="start"?"Нажмите на нужную точку, чтобы установить своё текущее положение.":"Нажмите на нужную точку, чтобы установить финиш."}
