@@ -23,3 +23,6 @@ h1,h2,.instruction,.action-button,.ribbon,.page-mark{font-family:Impact,"Arial N
 .scheme-card svg .wall{stroke:#151515;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
 .scheme-card svg .node-dot{fill:#151515}
 .scheme-card svg .hit{display:none}
+
+.language-toggle{flex:none;min-width:42px;height:30px;margin-left:10px;padding:0 9px;border:2px solid #266f80;border-radius:16px;background:#fff;color:#266f80;font:700 .82rem Impact,"Arial Narrow",sans-serif;cursor:pointer}
+.language-toggle:focus-visible{outline:3px solid #ff9f35;outline-offset:3px}
